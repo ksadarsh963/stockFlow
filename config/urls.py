@@ -1,18 +1,9 @@
 
 from django.contrib import admin
-from django.urls import path
+from django.urls import include,path
 
-from rest_framework.decorators import api_view
-from rest_framework.response import Response
-
-@api_view(["GET"])
-def health_check(request):
-    return Response({
-        "application":"StockFlow",
-        "Status":"Running...",
-    })
 
 urlpatterns = [
     path('admin/', admin.site.urls),
-    path('api/health/',health_check),
+    path('api/v1/',include("catalog.urls")),
 ]
