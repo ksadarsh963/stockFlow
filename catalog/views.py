@@ -11,7 +11,7 @@ from .serializers import CategorySerializer,ProductSerializer
 
 class CategoryListView(APIView):
     def get(self,request):
-        categories = Category.objects.order_by("name","category_id")
+        categories = Category.objects.all()
         serializer = CategorySerializer(categories,many=True)
         return Response(serializer.data,status=status.HTTP_200_OK)
 
@@ -23,7 +23,7 @@ class CategoryListView(APIView):
 
 class CategoryDetailView(APIView):
     def get(self,request,pk):
-        category = get_object_or_404(Category,category_id=pk)
+        category = get_object_or_404(Category,pk=pk)
         serializer = CategorySerializer(category)
         return Response(serializer.data,status=status.HTTP_200_OK)
 
@@ -43,12 +43,12 @@ class ProductListView(APIView):
 
 class ProductDetailView(APIView):
     def get(self,request,pk):
-        product = get_object_or_404(Product,product_id=pk)
+        product = get_object_or_404(Product,pk=pk)
         serializer = ProductSerializer(product)
         return Response(serializer.data,status=status.HTTP_200_OK)
 
     def patch(self,request,pk):
-        product = get_object_or_404(Product,product_id=pk)
+        product = get_object_or_404(Product,pk=pk)
         serializer = ProductSerializer(instance=product,data=request.data,partial=True)
         serializer.is_valid(raise_exception=True)
         serializer.save()
