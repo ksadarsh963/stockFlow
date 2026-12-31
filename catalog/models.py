@@ -12,6 +12,9 @@ class Category(models.Model):
 
     def __str__(self): return self.name
 
+    class Meta:
+        ordering = ["name","category_id"]
+
 class Product(models.Model):
     product_id = models.BigAutoField(primary_key=True)
     category = models.ForeignKey(Category,on_delete=models.PROTECT,related_name='products')
@@ -29,3 +32,4 @@ class Product(models.Model):
         constraints = [
             models.CheckConstraint(condition=Q(price__gte=0),name="product_price_non_negative")
         ]
+        ordering = ["name","product_id"]
