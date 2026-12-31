@@ -1,62 +1,56 @@
-from rest_framework.decorators import api_view
+
 from rest_framework.response import Response
 from rest_framework import status
+from rest_framework.views import APIView
+
+from django.shortcuts import get_object_or_404
 
 from .models import Category,Product
 from .serializers import CategorySerializer,ProductSerializer
 
-@api_view(["GET"])
-def retrieve_categories(request):
-    categories = Category.objects.all()
-    response_data = CategorySerializer(categories,many=True)
-    return Response(response_data.data,status=status.HTTP_200_OK)
 
-@api_view(["POST"])
-def add_category(request):
-    incoming_data = CategorySerializer(data=request.data)
-    incoming_data.is_valid(raise_exception=True)
-    incoming_data.save()
-    return Response(incoming_data.data,status=status.HTTP_201_CREATED)
+class CategoryListView(APIView):
+    def get(self,request):
+        categories = Category.objects.order_by("name","category_id")
+        serializer = CategorySerializer(categories,many=True)
+        return Response(serializer.data,status=status.HTTP_200_OK)
 
-@api_view(["GET"])
-def retrieve_products(request):
-    products = Product.objects.filter(is_active=True)
-    response_data = ProductSerializer(products,many=True)
-    return Response(response_data.data,status=status.HTTP_200_OK)
-
-@api_view(["POST"])
-def add_product(request):
-    incoming_data = ProductSerializer(data=request.data)
-    if(incoming_data.is_valid(raise_exception=True)):
-        incoming_data.save()
-        return Response(incoming_data.data,status=status.HTTP_201_CREATED)
-    return Response(incoming_data.errors,status=status.HTTP_400_BAD_REQUEST)
-
-@api_view(["GET"])
-def find_product(request,pro_id:int):
-    product = Product.objects.filter(product_id=pro_id,is_active=True).first()
-    if product is None:
-        return Response({"details":"Product not found"},status=status.HTTP_404_NOT_FOUND)
-    serializer = ProductSerializer(instance=product)
-    return Response(serializer.data,status=status.HTTP_200_OK)
-
-@api_view(["PATCH"])
-def update_product(request,pro_id:int):
-    product = Product.objects.filter(product_id=pro_id,is_active=True).first()
-    if product is None:
-        return Response({"details":"Product not found"},status=status.HTTP_404_NOT_FOUND)
-    serializer = ProductSerializer(instance=product,data=request.data,partial=True)
-    if serializer.is_valid(raise_exception=True):
+    def post(self,request):
+        serializer = CategorySerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
         serializer.save()
         return Response(serializer.data,status=status.HTTP_201_CREATED)
 
-@api_view(["PATCH"])
-def delete_product(request,pro_id:int):
-    product = Product.objects.filter(product_id=pro_id,is_active=True).first()
-    if product is None:
-        return Response({"details":"Product not found"},status=status.HTTP_404_NOT_FOUND)
-    serializer = ProductSerializer(instance=product,data={"is_active":False},partial=True)
-    serializer.is_valid(raise_exception=True)
-    serializer.save()
-    return Response(serializer.data,status=status.HTTP_200_OK)
+class CategoryDetailView(APIView):
+    def get(self,request,pk):
+        category = get_object_or_404(Category,category_id=pk)
+        serializer = CategorySerializer(category)
+        return Response(serializer.data,status=status.HTTP_200_OK)
+
+
+class ProductListView(APIView):
+    def get(self,request):
+        products = Product.objects.filter(is_active = True)
+        serializer = ProductSerializer(products,many=True)
+        return Response(serializer.data,status=status.HTTP_200_OK)
+
+    def post(self,request):
+        serializer = ProductSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        serializer.save()
+        return Response(serializer.data,status=status.HTTP_201_CREATED)
+             
+
+class ProductDetailView(APIView):
+    def get(self,request,pk):
+        product = get_object_or_404(Product,product_id=pk)
+        serializer = ProductSerializer(product)
+        return Response(serializer.data,status=status.HTTP_200_OK)
+
+    def patch(self,request,pk):
+        product = get_object_or_404(Product,product_id=pk)
+        serializer = ProductSerializer(instance=product,data=request.data,partial=True)
+        serializer.is_valid(raise_exception=True)
+        serializer.save()
+        return Response(serializer.data,status=status.HTTP_200_OK)
 
